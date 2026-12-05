@@ -479,6 +479,8 @@
       background: var(--surf2); border: 1px solid var(--border); border-left: 4px solid var(--col, var(--accent));
       border-radius: 8px; padding: 12px 16px; max-height: 32vh; overflow-y: auto; }
     .wk-notes.empty { color: var(--muted); font-size: 14px; }
+    .wk-rate-btn { display: flex; align-items: center; gap: 14px; font-size: 18px; text-align: left; padding: 6px 14px; color: var(--text); }
+    .wk-rate-btn .light { flex-shrink: 0; cursor: pointer; }
     #wk-rate { flex-direction: column; align-items: stretch; }
     #wk-rate .wk-rate-lbl { text-align: center; }
     @media (max-width: 900px) {
@@ -836,9 +838,9 @@
       </div>
       <div class="sp-row" id="wk-rate" style="display:none">
         <span class="wk-rate-lbl">Rate the Focus scale:</span>
-        <button class="sp-btn" data-level="1">1 Hard</button>
-        <button class="sp-btn" data-level="2">2 Getting there</button>
-        <button class="sp-btn" data-level="3">3 Comfortable</button>
+        <button class="sp-btn wk-rate-btn" data-level="1"><span class="light c1-off">1</span>Not Yet</button>
+        <button class="sp-btn wk-rate-btn" data-level="2"><span class="light c2-off">2</span>Getting there</button>
+        <button class="sp-btn wk-rate-btn" data-level="3"><span class="light c3-off">3</span>Comfortable</button>
       </div>
       <div class="sp-row">
         <button class="sp-btn" id="wk-prev" title="Previous part (p)">◀◀ Prev</button>
@@ -2445,12 +2447,14 @@ function createMetronome({ getBpm, isMuted, beatEl }) {
   const SPEED_MIN       = 5;
   const READING_MIN     = 5;
   const GAP_SEC         = 10;
+  const START_COUNTDOWN_SEC = 5;   // 'Get ready' before the first block
   const PHOTO_UNIVERSES = ['scales', 'minor'];
   const WARMUP_VAR      = 0;
   const RHYTHM_IDX      = 0;
   const DEFAULT_SLOT_BPM = 80;
   const WEIGHT_BY_COMFORT = [2, 4, 2, 1];   // indexed by comfort 0–3
   const WEIGHT_DUE_BONUS  = 3;
+  const WEIGHT_RED_DUE_BONUS = 30;   // rated Hard and now due: should return within days
   const DAY_MS          = 86_400_000;
   const HISTORY_SHOWN   = 7;
   const HISTORY_MAX     = 365;
@@ -2505,7 +2509,7 @@ function createMetronome({ getBpm, isMuted, beatEl }) {
       const comfort = dbSnap[key] ? dbSnap[key].comfort : 0;
       const rec = srSnap[key];
       const due = rec && rec.dueDate > 0 && startOfDay(rec.dueDate) <= startOfDay(now);
-      return WEIGHT_BY_COMFORT[comfort] + (due ? WEIGHT_DUE_BONUS : 0);
+      return WEIGHT_BY_COMFORT[comfort] + (due ? WEIGHT_DUE_BONUS : 0) + (due && comfort === 1 ? WEIGHT_RED_DUE_BONUS : 0);
     });
     const f = pickWeighted(candidates, weights, rand());
 
@@ -2567,9 +2571,9 @@ function createMetronome({ getBpm, isMuted, beatEl }) {
     draw();
   }
 
-  function beginGap() {
+  function beginGap(sec = GAP_SEC) {
     stage = 'gap';
-    cd.set(GAP_SEC * MS_PER_SEC);
+    cd.set(sec * MS_PER_SEC);
     cd.start();
     draw();
   }
@@ -2592,7 +2596,8 @@ function createMetronome({ getBpm, isMuted, beatEl }) {
   function startWorkout() {
     run = { id: Date.now(), date: Date.now(), blocks: [], rating: 0 };
     upsertRun();
-    beginBlock(0);
+    idx = -1;
+    beginGap(START_COUNTDOWN_SEC);
   }
 
   function togglePause() {
@@ -2603,7 +2608,7 @@ function createMetronome({ getBpm, isMuted, beatEl }) {
   }
 
   function prevBlock() {
-    if (stage === 'gap') { cd.pause(); beginBlock(idx); return; }
+    if (stage === 'gap') { if (idx >= 0) { cd.pause(); beginBlock(idx); } return; }
     if (stage !== 'block') return;
     cd.pause(); metro.stop();
     beginBlock(Math.max(0, idx - 1));
@@ -2630,10 +2635,11 @@ function createMetronome({ getBpm, isMuted, beatEl }) {
   }
 
   function rate(level) {
-    if (stage !== 'gap' || plan[idx].id !== 'focus') return;
+    if ((stage !== 'gap' && stage !== 'block') || !plan[idx] || plan[idx].id !== 'focus') return;
     const b = plan[idx];
     if (activeUniverse !== b.universe) switchUniverse(b.universe);
     ki = b.k; vi = b.v; ri = RHYTHM_IDX; bpm = b.bpm;
+    if (run.rating && undoState && undoState.ki === ki && undoState.vi === vi) undoComfort();
     setComfort(level);
     window.render();
     run.rating = level;
@@ -2751,7 +2757,7 @@ function createMetronome({ getBpm, isMuted, beatEl }) {
 
     const b = displayBlock();
     $('wk-card').dataset.id = b.id;
-    $('wk-hdr-next').textContent = stage === 'gap' ? 'Next up' : '';
+    $('wk-hdr-next').textContent = stage === 'gap' ? (idx < 0 ? 'Get ready' : 'Next up') : '';
     $('wk-hdr-num').textContent  = plan.indexOf(b) + 1;
     $('wk-hdr-name').textContent = b.label;
     $('wk-hdr-min').textContent  = `${b.minutes} min`;
@@ -2764,10 +2770,12 @@ function createMetronome({ getBpm, isMuted, beatEl }) {
     $('wk-reader').style.display  = b.id === 'reading' ? '' : 'none';
     $('wk-bpm-row').style.display = b.metro ? '' : 'none';
     $('wk-bpm').textContent = b.bpm;
-    const rating = stage === 'gap' && plan[idx].id === 'focus';
+    const rating = !!plan[idx] && plan[idx].id === 'focus' && (stage === 'gap' || (stage === 'block' && b === plan[idx]));
     $('wk-rate').style.display = rating ? '' : 'none';
-    document.querySelectorAll('#wk-rate .sp-btn').forEach(btn =>
-      btn.classList.toggle('active', Number(btn.dataset.level) === run.rating));
+    document.querySelectorAll('#wk-rate .sp-btn').forEach(btn => {
+      const level = Number(btn.dataset.level);
+      btn.querySelector('.light').className = `light c${level}-${level === run.rating ? 'on' : 'off'}`;
+    });
     $('wk-pause').textContent = cd.isRunning() ? 'Pause' : 'Resume';
     $('wk-skip').style.display = stage === 'gap' ? '' : 'none';
     $('wk-next').textContent = stage === 'gap' ? 'Skip ▶▶' : (idx === plan.length - 1 ? 'Finish ▶▶' : 'Skip ▶▶');
