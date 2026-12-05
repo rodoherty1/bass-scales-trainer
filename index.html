@@ -489,6 +489,39 @@
     #wk-summary .sp-log:empty { display: none; }
     #wk-summary #wk-streak { font-size: 20px; font-weight: 600; color: var(--c3); }
     #wk-summary #wk-history { font-size: 15px; color: var(--muted); }
+    #wk-summary { max-width: 1100px; }
+    .wk-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .wk-tiles:empty { display: none; }
+    .wk-tile {
+      --col: var(--accent);
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      background: var(--surf2); border: 1px solid var(--border); border-top: 4px solid var(--col);
+      border-radius: 10px; padding: 16px 12px; min-width: 0;
+    }
+    .wk-tile[data-id="warmup"],  .wk-card[data-id="warmup"],  .wk-seg[data-id="warmup"]  { --col: var(--c2); }
+    .wk-tile[data-id="focus"],   .wk-card[data-id="focus"],   .wk-seg[data-id="focus"]   { --col: var(--accent); }
+    .wk-tile[data-id="speed"],   .wk-card[data-id="speed"],   .wk-seg[data-id="speed"]   { --col: var(--c3); }
+    .wk-tile[data-id="reading"], .wk-card[data-id="reading"], .wk-seg[data-id="reading"] { --col: #a371f7; }
+    .wk-card[data-id] { border-top: 4px solid var(--col); }
+    .wk-strip { display: flex; gap: 6px; }
+    .wk-seg { flex: 1; height: 6px; border-radius: 3px; background: var(--col); opacity: .25; }
+    .wk-seg.done { opacity: .85; }
+    .wk-seg.cur  { opacity: 1; box-shadow: 0 0 8px var(--col); }
+    .wk-hdr { display: flex; align-items: center; justify-content: center; gap: 12px; }
+    .wk-hdr-name { font-size: 26px; font-weight: 700; color: var(--col); }
+    .wk-hdr-next { font-size: 14px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
+    .wk-tile-num {
+      width: 40px; height: 40px; border-radius: 50%; background: var(--col); color: #0d1117;
+      font-size: 22px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+    }
+    .wk-tile-name { font-size: 22px; font-weight: 700; color: var(--col); }
+    .wk-tile-min  { font-size: 15px; color: var(--muted); }
+    .wk-tile-desc { font-size: 15px; line-height: 1.4; }
+    .wk-tile img  { width: 100%; height: 120px; object-fit: contain; border-radius: 6px; background: var(--bg); }
+    .wk-tile-status { font-size: 14px; font-weight: 600; }
+    .wk-tile.ok .wk-tile-status { color: var(--c3); }
+    .wk-tile.skipped { opacity: .4; }
+    @media (max-width: 900px) { .wk-tiles { grid-template-columns: repeat(2, 1fr); } }
     #wk-summary .sp-btn.go { font-size: 22px; padding: 14px 56px; }
     #wk-run { flex: 1 1 0; min-height: 0; }
     #wk-run .sp-title { text-align: center; }
@@ -763,19 +796,24 @@
 
 <!-- ── DAILY WORKOUT ── -->
 <div id="workout">
-  <div class="sp-card wk-card">
+  <div class="sp-card wk-card" id="wk-card">
     <button class="sp-close" id="wk-close" title="Close (Esc)">✕</button>
     <div class="sp-title">Daily Workout</div>
     <div id="wk-summary">
       <div class="wk-head" id="wk-sum-head"></div>
-      <div class="sp-log" id="wk-plan"></div>
+      <div class="wk-tiles" id="wk-plan"></div>
       <div class="sp-row"><button class="sp-btn go" id="wk-start">Start workout</button></div>
       <div class="sp-log" id="wk-streak"></div>
       <div class="sp-log" id="wk-history"></div>
     </div>
     <div id="wk-run" style="display:none">
      <div class="wk-controls">
-      <div class="sp-title" id="wk-step"></div>
+      <div class="wk-hdr">
+        <span class="wk-hdr-next" id="wk-hdr-next"></span>
+        <span class="wk-tile-num" id="wk-hdr-num"></span>
+        <span class="wk-hdr-name" id="wk-hdr-name"></span>
+        <span class="wk-tile-min" id="wk-hdr-min"></span>
+      </div>
       <div class="wk-scale" id="wk-scale"></div>
       <div class="sp-clock">
         <div class="sp-adj" id="wk-adj-minus"></div>
@@ -806,6 +844,7 @@
      </div>
      <div class="wk-photo"><img id="wk-img" alt="" style="display:none"></div>
     </div>
+    <div class="wk-strip" id="wk-strip" style="display:none"></div>
   </div>
 </div>
 
@@ -2620,13 +2659,57 @@ function createMetronome({ getBpm, isMuted, beatEl }) {
     return `${b.title} @ ${b.bpm} BPM`;
   }
 
+  function drawStrip(current) {
+    const strip = $('wk-strip');
+    if (strip.children.length !== plan.length) {
+      strip.replaceChildren(...plan.map(b => {
+        const seg = document.createElement('div');
+        seg.className = 'wk-seg'; seg.dataset.id = b.id;
+        return seg;
+      }));
+    }
+    plan.forEach((b, i) => {
+      const seg = strip.children[i];
+      seg.classList.toggle('cur', b === current);
+      seg.classList.toggle('done', b !== current && run.blocks.includes(b.id));
+    });
+  }
+
+  function drawTiles(done) {
+    const box = $('wk-plan');
+    box.replaceChildren();
+    plan.forEach((b, i) => {
+      const completed = done && run.blocks.includes(b.id);
+      const tile = document.createElement('div');
+      tile.className = 'wk-tile' + (done ? (completed ? ' ok' : ' skipped') : '');
+      tile.dataset.id = b.id;
+      const add = (cls, text) => {
+        const el = document.createElement('div');
+        el.className = cls; el.textContent = text; tile.appendChild(el);
+      };
+      add('wk-tile-num', i + 1);
+      add('wk-tile-name', b.label);
+      add('wk-tile-min', `${b.minutes} min`);
+      add('wk-tile-desc', describe(b));
+      if (b.srcs) {
+        const img = document.createElement('img');
+        let n = 0;
+        img.alt = b.title;
+        img.onerror = () => { if (++n < b.srcs.length) img.src = b.srcs[n]; else img.remove(); };
+        img.src = b.srcs[0];
+        tile.appendChild(img);
+      }
+      if (done) add('wk-tile-status', completed ? '✓ Done' : 'Skipped');
+      box.appendChild(tile);
+    });
+  }
+
   function drawSummary() {
     const done = stage === 'done';
     const streak = streakDays(log, Date.now());
     const allDone = run && run.blocks.length >= BLOCK_DEFS.length;
     $('wk-sum-head').textContent = done ? (allDone ? 'Workout complete' : 'Workout ended') : 'Today\'s plan';
-    $('wk-plan').innerHTML = done ? '' : plan.map(b =>
-      `<div>${b.label} · ${b.minutes} min · ${describe(b)}</div>`).join('');
+    drawTiles(done);
     $('wk-start').style.display = done ? 'none' : '';
     $('wk-streak').textContent = streak ? `Streak: ${streak} day${streak > 1 ? 's' : ''}` : 'No streak yet';
     const shown = log.slice(-HISTORY_SHOWN).reverse();
@@ -2640,10 +2723,16 @@ function createMetronome({ getBpm, isMuted, beatEl }) {
     const inRun = stage === 'block' || stage === 'gap';
     $('wk-summary').style.display = inRun ? 'none' : '';
     $('wk-run').style.display     = inRun ? '' : 'none';
-    if (!inRun) { drawSummary(); return; }
+    $('wk-strip').style.display = inRun ? '' : 'none';
+    if (!inRun) { delete $('wk-card').dataset.id; drawSummary(); return; }
 
     const b = displayBlock();
-    $('wk-step').textContent = `${stage === 'gap' ? 'Next up · ' : ''}${plan.indexOf(b) + 1} / ${plan.length} · ${b.label} · ${b.minutes} min`;
+    $('wk-card').dataset.id = b.id;
+    $('wk-hdr-next').textContent = stage === 'gap' ? 'Next up' : '';
+    $('wk-hdr-num').textContent  = plan.indexOf(b) + 1;
+    $('wk-hdr-name').textContent = b.label;
+    $('wk-hdr-min').textContent  = `${b.minutes} min`;
+    drawStrip(b);
     $('wk-scale').textContent = b.title;
     $('wk-time').textContent  = fmtClock(cd.remaining());
     setPhoto(b);
