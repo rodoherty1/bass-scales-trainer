@@ -474,6 +474,11 @@
     #wk-run.has-photo { display: grid; grid-template-columns: minmax(360px, 30%) 1fr; gap: 24px; }
     #wk-run.has-photo .wk-photo { display: flex; }
     #wk-run.has-photo .wk-controls { max-width: none; margin: 0; }
+    .wk-controls { min-height: 0; overflow-y: auto; }
+    .wk-notes { font-size: 18px; line-height: 1.5; text-align: left; white-space: pre-wrap; user-select: text;
+      background: var(--surf2); border: 1px solid var(--border); border-left: 4px solid var(--col, var(--accent));
+      border-radius: 8px; padding: 12px 16px; max-height: 32vh; overflow-y: auto; }
+    .wk-notes.empty { color: var(--muted); font-size: 14px; }
     #wk-rate { flex-direction: column; align-items: stretch; }
     #wk-rate .wk-rate-lbl { text-align: center; }
     @media (max-width: 900px) {
@@ -841,6 +846,7 @@
         <button class="sp-btn" id="wk-next" title="Skip to the next part (n)">Skip ▶▶</button>
         <button class="sp-btn" id="wk-mute">🔊 Sound on</button>
       </div>
+      <div class="wk-notes" id="wk-notes" style="display:none"></div>
      </div>
      <div class="wk-photo"><img id="wk-img" alt="" style="display:none"></div>
     </div>
@@ -2659,6 +2665,15 @@ function createMetronome({ getBpm, isMuted, beatEl }) {
     return `${b.title} @ ${b.bpm} BPM`;
   }
 
+  function drawNotes(b) {
+    const box = $('wk-notes');
+    box.style.display = b.srcs ? '' : 'none';
+    if (!b.srcs) return;
+    const text = (notes[`${b.universe}|${keysOf(b.universe)[b.k]}|${VARS[b.v].name}`] || '').trim();
+    box.textContent = text || 'No notes for this scale';
+    box.classList.toggle('empty', !text);
+  }
+
   function drawStrip(current) {
     const strip = $('wk-strip');
     if (strip.children.length !== plan.length) {
@@ -2733,6 +2748,7 @@ function createMetronome({ getBpm, isMuted, beatEl }) {
     $('wk-hdr-name').textContent = b.label;
     $('wk-hdr-min').textContent  = `${b.minutes} min`;
     drawStrip(b);
+    drawNotes(b);
     $('wk-scale').textContent = b.title;
     $('wk-time').textContent  = fmtClock(cd.remaining());
     setPhoto(b);
