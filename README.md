@@ -13,6 +13,7 @@ An offline, single-file bass guitar scale practice app with spaced repetition sc
 - **Built-in metronome** — BPM stored per slot, with mute and tap-to-play
 - **Circle of 4ths mode** — click a column header to toggle it; one rating then applies to all 12 keys at once, for practising a variation as an unbroken run through the circle rather than key-by-key. Reversible at any time; the due-count badge counts a circle-mode variation once, not per key
 - **Hall of Reps** — physics-inspired visualisation of practice history; balls drop and stack by colour (red/amber/green); circle-of-4ths reps land with a gold ring
+- **Layout:** key/variation stage (`.stage`) and controls bar (`.controls`) sit side by side in `.top-bar`; the controls wrap beneath the stage via `flex-wrap` when the window is too narrow
 - **Progress grid** — at-a-glance view of all keys × variations × rhythms; hover any cell to see when it was last reviewed
 - **Notes** — per-slot freeform text notes
 - **Speed Builder** — opened by the "Speed" button in the progress header (`#speed` overlay; JS in the "Speed Builder" section of `index.html`). Countdown timer (presets 1, 2, 5, 10, 15, 20, 30 min) with its own metronome (30–300 BPM) that is independent of the per-slot BPM. Completed sessions (date, length, start→end BPM) are stored in `localStorage` key `bass-trainer-speed-v1`; not included in Export/Import
