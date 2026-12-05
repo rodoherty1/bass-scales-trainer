@@ -15,6 +15,16 @@ An offline, single-file bass guitar scale practice app with spaced repetition sc
 - **Hall of Reps** — physics-inspired visualisation of practice history; balls drop and stack by colour (red/amber/green); circle-of-4ths reps land with a gold ring
 - **Progress grid** — at-a-glance view of all keys × variations × rhythms; hover any cell to see when it was last reviewed
 - **Notes** — per-slot freeform text notes
+- **Speed Builder** — opened by the "Speed" button in the progress header (`#speed` overlay; JS in the "Speed Builder" section of `index.html`). Countdown timer (presets 1, 2, 5, 10, 15, 20, 30 min) with its own metronome (30–300 BPM) that is independent of the per-slot BPM. Completed sessions (date, length, start→end BPM) are stored in `localStorage` key `bass-trainer-speed-v1`; not included in Export/Import
+- **Daily Workout** — "Workout" button in the progress header (`#workout` overlay; JS in the "Daily Workout" section of `index.html`, after "Practice engine" and "Speed Builder"). Four timed blocks: Warm-up (2 min), Focus (5), Speed (5), Reading (5); durations are constants at the top of that section. 10 s auto-advancing "Next up" preview between blocks (`Enter` skips the wait, `Space` pauses). "Skip" button / `n` abandons the current block without recording it as completed (streak needs all 4); on the last block it ends the workout.
+  - **Warm-up:** 2 Octaves, Major on even days / Natural Minor on odd days; key steps round the circle of 4ths (day number ÷ 2 mod 12). Photo shown.
+  - **Focus:** weighted random slot from Major + Natural Minor (rhythm 0, any of the 8 variations, excluding the warm-up slot); weight 2/4/2/1 by comfort 0/1/2/3, +3 if due. Photo shown. Starts at the slot's stored BPM. After the block a 1/2/3 rating prompt (keys `1`–`3`) calls `setComfort()`, so it updates comfort, SM-2, stored BPM and the Hall of Reps, and moves the main view to that slot. If not rated during the 10 s gap, the slot is left unchanged.
+  - **Speed:** metronome starting at the Speed Builder's last BPM; the end BPM and a log entry are written back to the Speed Builder's store (`bass-trainer-speed-v1`).
+  - **Reading:** timer plus link to `../bass-sight-reader/index.html` (sibling folder; opens in a new tab, not integrated).
+  - Workout overlay is near-fullscreen (`.wk-card`, 98vw × 96vh); for Warm-up/Focus (blocks with a photo) it is a two-column grid (`#wk-run.has-photo`): controls in the left column (`minmax(360px, 30%)`), photo (`#wk-img`, `object-fit: contain`) filling the right; stacks below 900px wide. Speed/Reading have no photo and show a single centred controls column.
+  - Timer is adjustable while running, with −1m/−10s to the left of the clock and +10s/+1m to the right (floor 1 s) in both Workout and Speed Builder via `createCountdown().adjust()`.
+  - Each block's BPM is adjustable (`[` `]` / arrows). History and streak (consecutive days with all 4 blocks done) are in `localStorage` key `bass-trainer-workout-v1`; not included in Export/Import. No skip/re-roll of the Focus pick.
+  - Timer and metronome code is shared with the Speed Builder (`createCountdown`, `createMetronome`, `playChime`) and independent of the main trainer metronome.
 - **Export / Import** — full JSON backup and restore
 
 ## Usage

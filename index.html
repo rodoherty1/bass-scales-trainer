@@ -416,6 +416,81 @@
     }
     #lightbox-close:hover { color: #fff; }
 
+
+    /* ── Speed Builder ── */
+    #speed {
+      display: none; position: fixed; inset: 0; z-index: 998;
+      background: rgba(0,0,0,.88); align-items: center; justify-content: center;
+    }
+    #speed.open { display: flex; }
+    .sp-card {
+      background: var(--surf); border: 1px solid var(--border); border-radius: 10px;
+      padding: 24px 32px; width: min(560px, 94vw); max-height: 94vh; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 16px; position: relative;
+    }
+    .sp-title { font-size: 13px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+    .sp-close { position: absolute; top: 10px; right: 16px; font-size: 22px; color: var(--muted);
+      background: none; border: none; cursor: pointer; }
+    .sp-time { font-size: 72px; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
+    .sp-time.done { color: var(--c3); }
+    .sp-row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; align-items: center; }
+    .sp-btn {
+      padding: 6px 12px; background: var(--surf2); border: 1px solid var(--border); border-radius: 5px;
+      color: var(--muted); font-size: 13px; cursor: pointer; font-family: inherit;
+    }
+    .sp-btn:hover { border-color: var(--accent); color: var(--text); }
+    .sp-btn.active { background: var(--aglow); border-color: var(--accent); color: var(--accent); }
+    .sp-btn.go { color: var(--c3); border-color: var(--c3); font-weight: 600; padding: 8px 28px; }
+    .sp-bpm { font-size: 48px; font-weight: 700; min-width: 120px; text-align: center; }
+    .sp-clock { display: flex; align-items: center; justify-content: center; gap: 16px; }
+    .sp-adj { display: flex; gap: 6px; }
+    .sp-beat { width: 14px; height: 14px; border-radius: 50%; background: var(--surf2); margin: 0 auto; }
+    .sp-beat.on { background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+    #sp-bpm-slider { width: 100%; accent-color: var(--accent); }
+    .sp-log { font-size: 12px; color: var(--muted); border-top: 1px solid var(--border); padding-top: 10px; }
+    .sp-log div { padding: 2px 0; }
+
+    /* ── Daily Workout ── */
+    #workout {
+      display: none; position: fixed; inset: 0; z-index: 998;
+      background: rgba(0,0,0,.88); align-items: center; justify-content: center;
+    }
+    #workout.open { display: flex; }
+    .wk-card { width: 98vw; height: 96vh; max-height: 96vh; padding: 16px 24px; gap: 10px; }
+    .wk-card .sp-time { font-size: 56px; line-height: 1; }
+    .wk-card .sp-bpm { font-size: 36px; }
+    .wk-head { font-size: 22px; font-weight: 600; }
+    .wk-scale { font-size: 20px; font-weight: 600; text-align: center; }
+    #wk-img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px; }
+    .wk-photo { display: none; overflow: hidden; min-height: 0; min-width: 0; align-items: center; justify-content: center; }
+    .wk-controls { display: flex; flex-direction: column; gap: 14px; justify-content: center;
+      align-self: center; width: 100%; max-width: 520px; margin: 0 auto; }
+    #wk-run.has-photo { display: grid; grid-template-columns: minmax(360px, 30%) 1fr; gap: 24px; }
+    #wk-run.has-photo .wk-photo { display: flex; }
+    #wk-run.has-photo .wk-controls { max-width: none; margin: 0; }
+    #wk-rate { flex-direction: column; align-items: stretch; }
+    #wk-rate .wk-rate-lbl { text-align: center; }
+    @media (max-width: 900px) {
+      #wk-run.has-photo { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+    }
+    #wk-reader { text-decoration: none; text-align: center; align-self: center; color: var(--accent); }
+    #wk-summary { flex: 1 1 0; min-height: 0; overflow-y: auto; display: flex; flex-direction: column;
+      justify-content: center; align-items: stretch; gap: 20px; width: 100%; max-width: 820px;
+      margin: 0 auto; text-align: center; }
+    #wk-summary .wk-head { font-size: 40px; font-weight: 700; }
+    #wk-summary .sp-log { font-size: 18px; color: var(--text); background: var(--surf2);
+      border: 1px solid var(--border); border-radius: 10px; padding: 16px 24px; line-height: 1.7; }
+    #wk-summary .sp-log:empty { display: none; }
+    #wk-summary #wk-streak { font-size: 20px; font-weight: 600; color: var(--c3); }
+    #wk-summary #wk-history { font-size: 15px; color: var(--muted); }
+    #wk-summary .sp-btn.go { font-size: 22px; padding: 14px 56px; }
+    #wk-run { flex: 1 1 0; min-height: 0; }
+    #wk-run .sp-title { text-align: center; }
+    .wk-rate-lbl { font-size: 13px; color: var(--muted); }
+    #wk-rate .sp-btn[data-level="1"].active { border-color: var(--c1); color: var(--c1); }
+    #wk-rate .sp-btn[data-level="2"].active { border-color: var(--c2); color: var(--c2); }
+    #wk-rate .sp-btn[data-level="3"].active { border-color: var(--c3); color: var(--c3); }
+
     table { border-collapse: collapse; }
 
     thead th {
@@ -599,6 +674,8 @@
       <button class="univ-btn"        data-univ="arpeggios"  disabled>Arpeg</button>
     </div>
     <span class="due-badge" id="due-badge" style="display:none">0 due</span>
+    <button class="io-btn" id="btn-workout">Workout</button>
+    <button class="io-btn" id="btn-speed">Speed</button>
     <button class="io-btn" id="btn-export">Export</button>
     <label  class="io-btn">Import<input type="file" id="import-input" accept=".json" style="display:none"></label>
     <div class="legend">
@@ -642,6 +719,83 @@
       <div class="tab-pane" data-tab="hall" style="display:none">
         <canvas id="history-canvas"></canvas>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── SPEED BUILDER ── -->
+<div id="speed">
+  <div class="sp-card">
+    <button class="sp-close" id="sp-close" title="Close (Esc)">✕</button>
+    <div class="sp-title">Speed Builder</div>
+    <div class="sp-clock">
+      <div class="sp-adj" id="sp-adj-minus"></div>
+      <div class="sp-time" id="sp-time">5:00</div>
+      <div class="sp-adj" id="sp-adj-plus"></div>
+    </div>
+    <div class="sp-row" id="sp-durations"></div>
+    <div class="sp-beat" id="sp-beat"></div>
+    <div class="sp-row">
+      <button class="sp-btn" id="sp-bpm-m5">−5</button>
+      <button class="sp-btn" id="sp-bpm-m1">−1</button>
+      <div class="sp-bpm" id="sp-bpm">100</div>
+      <button class="sp-btn" id="sp-bpm-p1">+1</button>
+      <button class="sp-btn" id="sp-bpm-p5">+5</button>
+    </div>
+    <input type="range" id="sp-bpm-slider">
+    <div class="sp-row">
+      <button class="sp-btn go" id="sp-start">Start</button>
+      <button class="sp-btn" id="sp-reset">Reset</button>
+      <button class="sp-btn" id="sp-mute">🔊 Sound on</button>
+    </div>
+    <div class="sp-log" id="sp-log"></div>
+  </div>
+</div>
+
+<!-- ── DAILY WORKOUT ── -->
+<div id="workout">
+  <div class="sp-card wk-card">
+    <button class="sp-close" id="wk-close" title="Close (Esc)">✕</button>
+    <div class="sp-title">Daily Workout</div>
+    <div id="wk-summary">
+      <div class="wk-head" id="wk-sum-head"></div>
+      <div class="sp-log" id="wk-plan"></div>
+      <div class="sp-row"><button class="sp-btn go" id="wk-start">Start workout</button></div>
+      <div class="sp-log" id="wk-streak"></div>
+      <div class="sp-log" id="wk-history"></div>
+    </div>
+    <div id="wk-run" style="display:none">
+     <div class="wk-controls">
+      <div class="sp-title" id="wk-step"></div>
+      <div class="wk-scale" id="wk-scale"></div>
+      <div class="sp-clock">
+        <div class="sp-adj" id="wk-adj-minus"></div>
+        <div class="sp-time" id="wk-time"></div>
+        <div class="sp-adj" id="wk-adj-plus"></div>
+      </div>
+      <a class="sp-btn" id="wk-reader" href="#" target="_blank" rel="noopener" style="display:none">Open sight reader ↗</a>
+      <div class="sp-beat" id="wk-beat"></div>
+      <div class="sp-row" id="wk-bpm-row">
+        <button class="sp-btn" id="wk-bpm-m5">−5</button>
+        <button class="sp-btn" id="wk-bpm-m1">−1</button>
+        <div class="sp-bpm" id="wk-bpm">100</div>
+        <button class="sp-btn" id="wk-bpm-p1">+1</button>
+        <button class="sp-btn" id="wk-bpm-p5">+5</button>
+      </div>
+      <div class="sp-row" id="wk-rate" style="display:none">
+        <span class="wk-rate-lbl">Rate the Focus scale:</span>
+        <button class="sp-btn" data-level="1">1 Hard</button>
+        <button class="sp-btn" data-level="2">2 Getting there</button>
+        <button class="sp-btn" data-level="3">3 Comfortable</button>
+      </div>
+      <div class="sp-row">
+        <button class="sp-btn" id="wk-pause">Pause</button>
+        <button class="sp-btn go" id="wk-skip" style="display:none">Start now</button>
+        <button class="sp-btn" id="wk-next" title="Skip to the next part (n)">Skip ▶▶</button>
+        <button class="sp-btn" id="wk-mute">🔊 Sound on</button>
+      </div>
+     </div>
+     <div class="wk-photo"><img id="wk-img" alt="" style="display:none"></div>
     </div>
   </div>
 </div>
@@ -1894,6 +2048,8 @@ function renderGrid() {
 document.addEventListener('keydown', e => {
   if (document.activeElement === document.getElementById('notes-area')) return;
   if (e.ctrlKey || e.altKey || e.metaKey) return;
+  if (document.getElementById('speed').classList.contains('open') ||
+      document.getElementById('workout').classList.contains('open')) return;
 
   // While the scale photo is fullscreen, Left/Right cycle keys around the
   // circle of 4ths (KEYS/MINOR_KEYS order); Up/Down are disabled so they
@@ -2004,6 +2160,533 @@ document.getElementById('rhythmCtl').addEventListener('click', () => navigate('n
   });
 })();
 
+// ─── Practice engine (shared by Speed Builder and Workout) ────────────────────
+// Countdown + metronome primitives and the Speed Builder's localStorage store.
+
+const SEC_PER_MIN     = 60;
+const MS_PER_SEC      = 1000;
+const PRACTICE_BPM_MIN = 30;
+const PRACTICE_BPM_MAX = 300;
+const PRACTICE_BPM_DEFAULT = 100;
+const LOOKAHEAD_S     = 0.12;
+const SCHED_MS        = 25;
+const TICK_MS         = 250;
+const CLICK_HZ        = 1000;
+const CLICK_GAIN      = 0.45;
+const CLICK_LEN_S     = 0.04;
+const START_DELAY_S   = 0.05;
+const FLASH_MS        = 90;
+const CHIME_BEEPS     = 3;
+const CHIME_GAP_S     = 0.2;
+const CHIME_HZ        = 660;
+const SPEED_KEY       = 'bass-trainer-speed-v1';
+const SPEED_LOG_MAX   = 200;
+const TIME_STEPS_S    = [-60, -10, 10, 60];   // timer adjust buttons, seconds
+const TIME_MIN_MS     = MS_PER_SEC;           // adjusted timer never goes below 1 s
+
+const fmtStep = s => (s < 0 ? '−' : '+') + (Math.abs(s) >= SEC_PER_MIN ? Math.abs(s) / SEC_PER_MIN + 'm' : Math.abs(s) + 's');
+
+const clampPracticeBpm = n => Math.min(PRACTICE_BPM_MAX, Math.max(PRACTICE_BPM_MIN, n));
+
+function fmtClock(ms) {
+  const total = Math.ceil(ms / MS_PER_SEC);
+  return Math.floor(total / SEC_PER_MIN) + ':' + String(total % SEC_PER_MIN).padStart(2, '0');
+}
+
+function readSpeed() {
+  try { return JSON.parse(localStorage.getItem(SPEED_KEY) || '{}'); } catch (_) { return {}; }
+}
+function writeSpeed(state) {
+  try { localStorage.setItem(SPEED_KEY, JSON.stringify(state)); } catch (_) {}
+}
+
+function playTone(t, hz, len, gain) {
+  const ctx = getCtx();
+  const osc = ctx.createOscillator(), g = ctx.createGain();
+  osc.connect(g); g.connect(ctx.destination);
+  osc.frequency.value = hz;
+  g.gain.setValueAtTime(gain, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + len);
+  osc.start(t); osc.stop(t + len + 0.01);
+}
+
+function playChime() {
+  const t0 = getCtx().currentTime;
+  for (let i = 0; i < CHIME_BEEPS; i++) playTone(t0 + i * CHIME_GAP_S * 2, CHIME_HZ, CHIME_GAP_S, CLICK_GAIN);
+}
+
+// Wall-clock countdown. set(ms) loads a duration, start()/pause() run/hold it.
+function createCountdown(onTick, onDone) {
+  let remaining = 0, endAt = 0, id = null;
+  const stop = () => { clearInterval(id); id = null; };
+  return {
+    set(ms)     { stop(); remaining = ms; onTick(); },
+    start()     {
+      if (id !== null) return;
+      endAt = Date.now() + remaining;
+      id = setInterval(() => {
+        remaining = Math.max(0, endAt - Date.now());
+        if (remaining <= 0) { stop(); onTick(); onDone(); } else onTick();
+      }, TICK_MS);
+    },
+    pause()     { if (id === null) return; remaining = Math.max(0, endAt - Date.now()); stop(); },
+    isRunning() { return id !== null; },
+    remaining() { return id !== null ? Math.max(0, endAt - Date.now()) : remaining; },
+    adjust(deltaMs) {
+      const next = Math.max(TIME_MIN_MS, this.remaining() + deltaMs);
+      if (id !== null) endAt = Date.now() + next;
+      remaining = next;
+      onTick();
+    },
+  };
+}
+
+// Lookahead click scheduler independent of the main trainer metronome.
+function createMetronome({ getBpm, isMuted, beatEl }) {
+  let on = false, next = 0, id = null;
+  const flash = () => {
+    beatEl.classList.add('on');
+    setTimeout(() => beatEl.classList.remove('on'), FLASH_MS);
+  };
+  function loop() {
+    if (!on) return;
+    const ctx = getCtx();
+    while (next < ctx.currentTime + LOOKAHEAD_S) {
+      if (!isMuted()) playTone(next, CLICK_HZ, CLICK_LEN_S, CLICK_GAIN);
+      setTimeout(flash, Math.max(0, (next - ctx.currentTime) * MS_PER_SEC));
+      next += SEC_PER_MIN / getBpm();
+    }
+    id = setTimeout(loop, SCHED_MS);
+  }
+  return {
+    start() {
+      if (on) return;
+      const ctx = getCtx();
+      if (ctx.state === 'suspended') ctx.resume();
+      on = true; next = ctx.currentTime + START_DELAY_S; loop();
+    },
+    stop()  { on = false; clearTimeout(id); beatEl.classList.remove('on'); },
+  };
+}
+
+// ─── Speed Builder ────────────────────────────────────────────────────────────
+// Independent countdown + metronome for plucking-speed practice. Does not touch
+// the main metronome's bpm or any scale data. State lives in SPEED_KEY, which the
+// Workout's Speed block also reads and writes.
+
+(function () {
+  const DURATIONS_MIN = [1, 2, 5, 10, 15, 20, 30];
+  const DEFAULT_MIN   = 5;
+  const LOG_SHOWN     = 8;
+
+  const $ = id => document.getElementById(id);
+  const saved = readSpeed();
+
+  let minutes  = DURATIONS_MIN.includes(saved.minutes) ? saved.minutes : DEFAULT_MIN;
+  let spBpm    = Number.isFinite(saved.bpm) ? saved.bpm : PRACTICE_BPM_DEFAULT;
+  let muted    = !!saved.muted;
+  let log      = Array.isArray(saved.log) ? saved.log : [];
+  let startBpm = spBpm;
+
+  const fullMs  = () => minutes * SEC_PER_MIN * MS_PER_SEC;
+  const persist = () => writeSpeed({ minutes, bpm: spBpm, muted, log });
+
+  const cd    = createCountdown(draw, onDone);
+  const metro = createMetronome({ getBpm: () => spBpm, isMuted: () => muted, beatEl: $('sp-beat') });
+
+  function draw() {
+    const rem = cd.remaining();
+    $('sp-time').textContent = fmtClock(rem);
+    $('sp-time').classList.toggle('done', rem <= 0);
+    $('sp-bpm').textContent = spBpm;
+    $('sp-bpm-slider').value = spBpm;
+    $('sp-start').textContent = cd.isRunning() ? 'Pause' : (rem < fullMs() && rem > 0 ? 'Resume' : 'Start');
+    $('sp-mute').textContent = muted ? '🔇 Muted' : '🔊 Sound on';
+    document.querySelectorAll('#sp-durations .sp-btn').forEach(b =>
+      b.classList.toggle('active', Number(b.dataset.min) === minutes));
+    const shown = log.slice(-LOG_SHOWN).reverse();
+    $('sp-log').innerHTML = shown.length
+      ? '<div>Recent sessions</div>' + shown.map(l =>
+          `<div>${new Date(l.date).toLocaleDateString()} · ${l.minutes} min · ${l.startBpm}→${l.endBpm} BPM</div>`).join('')
+      : '<div>No completed sessions yet</div>';
+  }
+
+  function onDone() {
+    metro.stop();
+    log = [...log, { date: Date.now(), minutes, startBpm, endBpm: spBpm }].slice(-SPEED_LOG_MAX);
+    persist();
+    if (!muted) playChime();
+    draw();
+  }
+
+  function pause() { cd.pause(); metro.stop(); draw(); }
+
+  function start() {
+    if (cd.remaining() <= 0) cd.set(fullMs());
+    if (cd.remaining() === fullMs()) startBpm = spBpm;
+    cd.start(); metro.start(); draw();
+  }
+
+  function reset() { cd.pause(); metro.stop(); cd.set(fullMs()); draw(); }
+
+  function setBpm(n) { spBpm = clampPracticeBpm(n); persist(); draw(); }
+  function setMinutes(m) { minutes = m; persist(); reset(); }
+
+  function open() {
+    const s = readSpeed();
+    if (Number.isFinite(s.bpm)) spBpm = s.bpm;
+    if (Array.isArray(s.log)) log = s.log;
+    if (isPlaying) stopMetro();
+    draw();
+    $('speed').classList.add('open');
+  }
+  function close() { pause(); $('speed').classList.remove('open'); }
+
+  const durBox = $('sp-durations');
+  DURATIONS_MIN.forEach(m => {
+    const b = document.createElement('button');
+    b.className = 'sp-btn'; b.dataset.min = m; b.textContent = m + ' min';
+    b.addEventListener('click', () => setMinutes(m));
+    durBox.appendChild(b);
+  });
+  TIME_STEPS_S.forEach(sec => {
+    const b = document.createElement('button');
+    b.className = 'sp-btn'; b.textContent = fmtStep(sec);
+    b.addEventListener('click', () => cd.adjust(sec * MS_PER_SEC));
+    $(sec < 0 ? 'sp-adj-minus' : 'sp-adj-plus').appendChild(b);
+  });
+  const slider = $('sp-bpm-slider');
+  slider.min = PRACTICE_BPM_MIN; slider.max = PRACTICE_BPM_MAX;
+  slider.addEventListener('input', () => setBpm(Number(slider.value)));
+  [['m5', -5], ['m1', -1], ['p1', 1], ['p5', 5]].forEach(([id, d]) =>
+    $('sp-bpm-' + id).addEventListener('click', () => setBpm(spBpm + d)));
+  $('sp-start').addEventListener('click', () => cd.isRunning() ? pause() : start());
+  $('sp-reset').addEventListener('click', reset);
+  $('sp-mute').addEventListener('click', () => { muted = !muted; persist(); draw(); });
+  $('sp-close').addEventListener('click', close);
+  $('btn-speed').addEventListener('click', open);
+  $('speed').addEventListener('click', e => { if (e.target === $('speed')) close(); });
+  document.addEventListener('keydown', e => {
+    if (!$('speed').classList.contains('open')) return;
+    if (e.key === 'Escape') close();
+    else if (e.code === 'Space') { e.preventDefault(); cd.isRunning() ? pause() : start(); }
+    else if (e.key === 'ArrowUp'   || e.key === ']') { e.preventDefault(); setBpm(spBpm + 1); }
+    else if (e.key === 'ArrowDown' || e.key === '[') { e.preventDefault(); setBpm(spBpm - 1); }
+  });
+  cd.set(fullMs());
+})();
+
+// ─── Daily Workout ────────────────────────────────────────────────────────────
+// Guided sequence: Warm-up → Focus → Speed → Reading. Warm-up/Focus use major or
+// natural-minor slots (the universes with photos), rhythm 0. Focus ends with a
+// 1/2/3 rating routed through setComfort(). Speed shares SPEED_KEY with the Speed
+// Builder. Reading is a timer plus a link to the sibling sight-reader app.
+// History lives in WK_KEY.
+
+(function () {
+  const WK_KEY          = 'bass-trainer-workout-v1';
+  const WARMUP_MIN      = 2;
+  const FOCUS_MIN       = 5;
+  const SPEED_MIN       = 5;
+  const READING_MIN     = 5;
+  const GAP_SEC         = 10;
+  const PHOTO_UNIVERSES = ['scales', 'minor'];
+  const WARMUP_VAR      = 0;
+  const RHYTHM_IDX      = 0;
+  const DEFAULT_SLOT_BPM = 80;
+  const WEIGHT_BY_COMFORT = [2, 4, 2, 1];   // indexed by comfort 0–3
+  const WEIGHT_DUE_BONUS  = 3;
+  const DAY_MS          = 86_400_000;
+  const HISTORY_SHOWN   = 7;
+  const HISTORY_MAX     = 365;
+  const READER_URL      = '../bass-sight-reader/index.html';
+
+  const BLOCK_DEFS = [
+    { id: 'warmup',  label: 'Warm-up', minutes: WARMUP_MIN,  metro: true  },
+    { id: 'focus',   label: 'Focus',   minutes: FOCUS_MIN,   metro: true  },
+    { id: 'speed',   label: 'Speed',   minutes: SPEED_MIN,   metro: true  },
+    { id: 'reading', label: 'Reading', minutes: READING_MIN, metro: false },
+  ];
+
+  const $ = id => document.getElementById(id);
+
+  // ── pure helpers ──
+  const keysOf   = u => u === 'minor' ? MINOR_KEYS : KEYS;
+  const slotKey  = (u, k, v) => `${u}|${keysOf(u)[k]}|${VARS[v].name}|${RHYTHMS[RHYTHM_IDX].name}`;
+  const dayNumber = ts => Math.round(startOfDay(ts) / DAY_MS);
+  const slotTitle = (u, k, v) => `${keysOf(u)[k]} ${u === 'minor' ? 'Natural Minor' : 'Major'} — ${VARS[v].name}`;
+
+  function imageSrcs(u, k, v) {
+    const minor  = u === 'minor';
+    const stem   = minor
+      ? `${MINOR_KEY_SLUGS[MINOR_KEYS[k]]}-natural-minor-${VARS[v].slug}`
+      : `${KEY_SLUGS[KEYS[k]]}-major-${VARS[v].slug}`;
+    const folder = minor ? 'natural-minor' : 'major-scales';
+    return [`${folder}/pngs/${stem}.png`, `${folder}/jpgs/${stem}.jpg`];
+  }
+
+  function pickWeighted(items, weights, r) {
+    let t = r * weights.reduce((a, b) => a + b, 0);
+    for (let i = 0; i < items.length; i++) { t -= weights[i]; if (t < 0) return items[i]; }
+    return items[items.length - 1];
+  }
+
+  function slotBlock(def, u, k, v, bpmVal) {
+    return { ...def, universe: u, k, v, bpm: bpmVal, title: slotTitle(u, k, v), srcs: imageSrcs(u, k, v) };
+  }
+
+  function buildPlan(now, dbSnap, srSnap, speedBpm, rand) {
+    const day    = dayNumber(now);
+    const warmU  = day % 2 === 0 ? 'scales' : 'minor';
+    const warmK  = Math.floor(day / 2) % keysOf(warmU).length;
+    const warmKey = slotKey(warmU, warmK, WARMUP_VAR);
+
+    const candidates = [];
+    PHOTO_UNIVERSES.forEach(u => keysOf(u).forEach((_, k) => VARS.forEach((_, v) => {
+      if (slotKey(u, k, v) !== warmKey) candidates.push({ u, k, v });
+    })));
+    const weights = candidates.map(({ u, k, v }) => {
+      const key = slotKey(u, k, v);
+      const comfort = dbSnap[key] ? dbSnap[key].comfort : 0;
+      const rec = srSnap[key];
+      const due = rec && rec.dueDate > 0 && startOfDay(rec.dueDate) <= startOfDay(now);
+      return WEIGHT_BY_COMFORT[comfort] + (due ? WEIGHT_DUE_BONUS : 0);
+    });
+    const f = pickWeighted(candidates, weights, rand());
+
+    const slotBpm = key => (dbSnap[key] && dbSnap[key].bpm) || DEFAULT_SLOT_BPM;
+    const [w, fo, sp, rd] = BLOCK_DEFS;
+    return [
+      slotBlock(w,  warmU, warmK, WARMUP_VAR, slotBpm(warmKey)),
+      slotBlock(fo, f.u, f.k, f.v, slotBpm(slotKey(f.u, f.k, f.v))),
+      { ...sp, bpm: speedBpm, title: 'Speed session — build up the tempo', srcs: null },
+      { ...rd, bpm: 0, title: 'Sight reading — open the reader in another tab', srcs: null },
+    ];
+  }
+
+  function streakDays(log, now) {
+    const days = new Set(log.filter(r => r.blocks.length >= BLOCK_DEFS.length).map(r => dayNumber(r.date)));
+    let d = dayNumber(now);
+    if (!days.has(d)) d--;
+    let n = 0;
+    while (days.has(d)) { n++; d--; }
+    return n;
+  }
+
+  // ── persisted state ──
+  const readWk = () => { try { return JSON.parse(localStorage.getItem(WK_KEY) || '{}'); } catch (_) { return {}; } };
+  const saved  = readWk();
+  let muted = !!saved.muted;
+  let log   = Array.isArray(saved.log) ? saved.log : [];
+  const persist = () => { try { localStorage.setItem(WK_KEY, JSON.stringify({ muted, log })); } catch (_) {} };
+
+  // ── runtime state ──
+  let plan = [], idx = 0, stage = 'idle', run = null, photoFor = null;
+
+  const cd    = createCountdown(draw, onCountdownDone);
+  const metro = createMetronome({
+    getBpm: () => (plan[idx] ? plan[idx].bpm : PRACTICE_BPM_DEFAULT),
+    isMuted: () => muted,
+    beatEl: $('wk-beat'),
+  });
+
+  const displayBlock = () => stage === 'gap' ? plan[idx + 1] : plan[idx];
+
+  function upsertRun() {
+    log = [...log.filter(r => r.id !== run.id), run].slice(-HISTORY_MAX);
+    persist();
+  }
+
+  function newPlan() {
+    const s = readSpeed();
+    const speedBpm = Number.isFinite(s.bpm) ? s.bpm : PRACTICE_BPM_DEFAULT;
+    plan = buildPlan(Date.now(), db, sr, speedBpm, Math.random);
+  }
+
+  function beginBlock(i) {
+    stage = 'block'; idx = i;
+    if (plan[i].id === 'speed') plan[i].startBpm = plan[i].bpm;
+    cd.set(plan[i].minutes * SEC_PER_MIN * MS_PER_SEC);
+    cd.start();
+    if (plan[i].metro) metro.start();
+    draw();
+  }
+
+  function beginGap() {
+    stage = 'gap';
+    cd.set(GAP_SEC * MS_PER_SEC);
+    cd.start();
+    draw();
+  }
+
+  function onCountdownDone() {
+    if (stage === 'gap') { beginBlock(idx + 1); return; }
+    metro.stop();
+    if (!muted) playChime();
+    const b = plan[idx];
+    run.blocks = [...run.blocks, b.id];
+    if (b.id === 'speed') {
+      const s = readSpeed();
+      const entry = { date: Date.now(), minutes: b.minutes, startBpm: b.startBpm, endBpm: b.bpm };
+      writeSpeed({ ...s, bpm: b.bpm, log: [...(Array.isArray(s.log) ? s.log : []), entry].slice(-SPEED_LOG_MAX) });
+    }
+    upsertRun();
+    if (idx === plan.length - 1) { stage = 'done'; draw(); } else beginGap();
+  }
+
+  function startWorkout() {
+    run = { id: Date.now(), date: Date.now(), blocks: [], rating: 0 };
+    upsertRun();
+    beginBlock(0);
+  }
+
+  function togglePause() {
+    if (stage !== 'block' && stage !== 'gap') return;
+    if (cd.isRunning()) { cd.pause(); metro.stop(); }
+    else { cd.start(); if (stage === 'block' && plan[idx].metro) metro.start(); }
+    draw();
+  }
+
+  function skipBlock() {
+    if (stage === 'gap') { skipWait(); return; }
+    if (stage !== 'block') return;
+    cd.pause(); metro.stop();
+    if (idx === plan.length - 1) { stage = 'done'; draw(); } else beginGap();
+  }
+
+  function skipWait() {
+    if (stage !== 'gap') return;
+    cd.pause();
+    beginBlock(idx + 1);
+  }
+
+  function adjustBlockBpm(d) {
+    const b = displayBlock();
+    if (!b || !b.metro) return;
+    b.bpm = clampPracticeBpm(b.bpm + d);
+    draw();
+  }
+
+  function rate(level) {
+    if (stage !== 'gap' || plan[idx].id !== 'focus') return;
+    const b = plan[idx];
+    if (activeUniverse !== b.universe) switchUniverse(b.universe);
+    ki = b.k; vi = b.v; ri = RHYTHM_IDX; bpm = b.bpm;
+    setComfort(level);
+    window.render();
+    run.rating = level;
+    upsertRun();
+    draw();
+  }
+
+  function open() {
+    if (isPlaying) stopMetro();
+    stage = 'idle';
+    newPlan();
+    draw();
+    $('workout').classList.add('open');
+  }
+
+  function close() {
+    cd.pause(); metro.stop();
+    stage = 'idle';
+    $('workout').classList.remove('open');
+  }
+
+  function setPhoto(b) {
+    if (photoFor === b) return;
+    photoFor = b;
+    const img = $('wk-img');
+    img.style.display = 'none';
+    if (!b || !b.srcs) return;
+    let i = 0;
+    img.onerror = () => { if (++i < b.srcs.length) img.src = b.srcs[i]; else img.style.display = 'none'; };
+    img.onload  = () => { img.style.display = 'block'; };
+    img.src = b.srcs[0];
+  }
+
+  function describe(b) {
+    if (b.id === 'speed')   return `metronome from ${b.bpm} BPM`;
+    if (b.id === 'reading') return 'sight reader (separate app)';
+    return `${b.title} @ ${b.bpm} BPM`;
+  }
+
+  function drawSummary() {
+    const done = stage === 'done';
+    const streak = streakDays(log, Date.now());
+    const allDone = run && run.blocks.length >= BLOCK_DEFS.length;
+    $('wk-sum-head').textContent = done ? (allDone ? 'Workout complete' : 'Workout ended') : 'Today\'s plan';
+    $('wk-plan').innerHTML = done ? '' : plan.map(b =>
+      `<div>${b.label} · ${b.minutes} min · ${describe(b)}</div>`).join('');
+    $('wk-start').style.display = done ? 'none' : '';
+    $('wk-streak').textContent = streak ? `Streak: ${streak} day${streak > 1 ? 's' : ''}` : 'No streak yet';
+    const shown = log.slice(-HISTORY_SHOWN).reverse();
+    $('wk-history').innerHTML = shown.length
+      ? '<div>Recent workouts</div>' + shown.map(r =>
+          `<div>${new Date(r.date).toLocaleDateString()} · ${r.blocks.length}/${BLOCK_DEFS.length} blocks${r.rating ? ' · focus rated ' + r.rating : ''}</div>`).join('')
+      : '<div>No workouts yet</div>';
+  }
+
+  function draw() {
+    const inRun = stage === 'block' || stage === 'gap';
+    $('wk-summary').style.display = inRun ? 'none' : '';
+    $('wk-run').style.display     = inRun ? '' : 'none';
+    if (!inRun) { drawSummary(); return; }
+
+    const b = displayBlock();
+    $('wk-step').textContent = `${stage === 'gap' ? 'Next up · ' : ''}${plan.indexOf(b) + 1} / ${plan.length} · ${b.label} · ${b.minutes} min`;
+    $('wk-scale').textContent = b.title;
+    $('wk-time').textContent  = fmtClock(cd.remaining());
+    setPhoto(b);
+    $('wk-run').classList.toggle('has-photo', !!b.srcs);
+    $('wk-reader').style.display  = b.id === 'reading' ? '' : 'none';
+    $('wk-bpm-row').style.display = b.metro ? '' : 'none';
+    $('wk-bpm').textContent = b.bpm;
+    const rating = stage === 'gap' && plan[idx].id === 'focus';
+    $('wk-rate').style.display = rating ? '' : 'none';
+    document.querySelectorAll('#wk-rate .sp-btn').forEach(btn =>
+      btn.classList.toggle('active', Number(btn.dataset.level) === run.rating));
+    $('wk-pause').textContent = cd.isRunning() ? 'Pause' : 'Resume';
+    $('wk-skip').style.display = stage === 'gap' ? '' : 'none';
+    $('wk-next').textContent = stage === 'gap' ? 'Skip ▶▶' : (idx === plan.length - 1 ? 'Finish ▶▶' : 'Skip ▶▶');
+    $('wk-mute').textContent = muted ? '🔇 Muted' : '🔊 Sound on';
+  }
+
+  $('wk-reader').href = READER_URL;
+  $('btn-workout').addEventListener('click', open);
+  $('wk-close').addEventListener('click', close);
+  $('workout').addEventListener('click', e => { if (e.target === $('workout')) close(); });
+  $('wk-start').addEventListener('click', startWorkout);
+  $('wk-pause').addEventListener('click', togglePause);
+  $('wk-skip').addEventListener('click', skipWait);
+  $('wk-next').addEventListener('click', skipBlock);
+  TIME_STEPS_S.forEach(sec => {
+    const b = document.createElement('button');
+    b.className = 'sp-btn'; b.textContent = fmtStep(sec);
+    b.addEventListener('click', () => { if (stage === 'block' || stage === 'gap') cd.adjust(sec * MS_PER_SEC); });
+    $(sec < 0 ? 'wk-adj-minus' : 'wk-adj-plus').appendChild(b);
+  });
+  $('wk-mute').addEventListener('click', () => { muted = !muted; persist(); draw(); });
+  [['m5', -5], ['m1', -1], ['p1', 1], ['p5', 5]].forEach(([id, d]) =>
+    $('wk-bpm-' + id).addEventListener('click', () => adjustBlockBpm(d)));
+  document.querySelectorAll('#wk-rate .sp-btn').forEach(btn =>
+    btn.addEventListener('click', () => rate(Number(btn.dataset.level))));
+
+  document.addEventListener('keydown', e => {
+    if (!$('workout').classList.contains('open')) return;
+    const inRun = stage === 'block' || stage === 'gap';
+    if (e.key === 'Escape') close();
+    else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (stage === 'idle') startWorkout(); else if (stage === 'gap') skipWait(); else if (stage === 'done') close();
+    }
+    else if (e.code === 'Space' && inRun) { e.preventDefault(); togglePause(); }
+    else if (e.key === 'n' && inRun) skipBlock();
+    else if (['1', '2', '3'].includes(e.key)) rate(Number(e.key));
+    else if (e.key === 'ArrowUp'   || e.key === ']') { e.preventDefault(); adjustBlockBpm(1); }
+    else if (e.key === 'ArrowDown' || e.key === '[') { e.preventDefault(); adjustBlockBpm(-1); }
+  });
+})();
 
 
 load();
