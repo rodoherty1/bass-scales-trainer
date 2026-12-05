@@ -841,6 +841,7 @@
         <button class="sp-btn" data-level="3">3 Comfortable</button>
       </div>
       <div class="sp-row">
+        <button class="sp-btn" id="wk-prev" title="Previous part (p)">◀◀ Prev</button>
         <button class="sp-btn" id="wk-pause">Pause</button>
         <button class="sp-btn go" id="wk-skip" style="display:none">Start now</button>
         <button class="sp-btn" id="wk-next" title="Skip to the next part (n)">Skip ▶▶</button>
@@ -2578,7 +2579,7 @@ function createMetronome({ getBpm, isMuted, beatEl }) {
     metro.stop();
     if (!muted) playChime();
     const b = plan[idx];
-    run.blocks = [...run.blocks, b.id];
+    if (!run.blocks.includes(b.id)) run.blocks = [...run.blocks, b.id];
     if (b.id === 'speed') {
       const s = readSpeed();
       const entry = { date: Date.now(), minutes: b.minutes, startBpm: b.startBpm, endBpm: b.bpm };
@@ -2599,6 +2600,13 @@ function createMetronome({ getBpm, isMuted, beatEl }) {
     if (cd.isRunning()) { cd.pause(); metro.stop(); }
     else { cd.start(); if (stage === 'block' && plan[idx].metro) metro.start(); }
     draw();
+  }
+
+  function prevBlock() {
+    if (stage === 'gap') { cd.pause(); beginBlock(idx); return; }
+    if (stage !== 'block') return;
+    cd.pause(); metro.stop();
+    beginBlock(Math.max(0, idx - 1));
   }
 
   function skipBlock() {
@@ -2774,6 +2782,7 @@ function createMetronome({ getBpm, isMuted, beatEl }) {
   $('wk-pause').addEventListener('click', togglePause);
   $('wk-skip').addEventListener('click', skipWait);
   $('wk-next').addEventListener('click', skipBlock);
+  $('wk-prev').addEventListener('click', prevBlock);
   TIME_STEPS_S.forEach(sec => {
     const b = document.createElement('button');
     b.className = 'sp-btn'; b.textContent = fmtStep(sec);
@@ -2796,6 +2805,7 @@ function createMetronome({ getBpm, isMuted, beatEl }) {
     }
     else if (e.code === 'Space' && inRun) { e.preventDefault(); togglePause(); }
     else if (e.key === 'n' && inRun) skipBlock();
+    else if (e.key === 'p' && inRun) prevBlock();
     else if (['1', '2', '3'].includes(e.key)) rate(Number(e.key));
     else if (e.key === 'ArrowUp'   || e.key === ']') { e.preventDefault(); adjustBlockBpm(1); }
     else if (e.key === 'ArrowDown' || e.key === '[') { e.preventDefault(); adjustBlockBpm(-1); }
