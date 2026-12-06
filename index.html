@@ -497,7 +497,7 @@
     #wk-summary #wk-streak { font-size: 20px; font-weight: 600; color: var(--c3); }
     #wk-summary #wk-history { font-size: 15px; color: var(--muted); }
     #wk-summary { max-width: 1100px; }
-    .wk-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .wk-tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
     .wk-tiles:empty { display: none; }
     .wk-tile {
       --col: var(--accent);
@@ -536,6 +536,33 @@
     #wk-rate .sp-btn[data-level="1"].active { border-color: var(--c1); color: var(--c1); }
     #wk-rate .sp-btn[data-level="2"].active { border-color: var(--c2); color: var(--c2); }
     #wk-rate .sp-btn[data-level="3"].active { border-color: var(--c3); color: var(--c3); }
+
+    /* ── Note Blitz ── */
+    #blitz {
+      display: none; position: fixed; inset: 0; z-index: 998;
+      background: rgba(0,0,0,.88); align-items: center; justify-content: center;
+    }
+    #blitz.open { display: flex; }
+    .bz-card { --col: #39c5cf; width: min(760px, 94vw); }
+    .bz { display: flex; flex-direction: column; gap: 14px; }
+    .bz-play { display: flex; flex-direction: column; gap: 12px; }
+    .bz-modes, .bz-ints, .bz-chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+    .bz-secs { min-width: 110px; text-align: center; color: var(--muted); }
+    .bz-stage { display: flex; flex-direction: column; gap: 10px; align-items: stretch; padding: 8px 0; }
+    .bz-prompt { font-size: 24px; text-align: center; }
+    .bz-note { font-size: clamp(56px, 9vw, 96px); font-weight: 800; text-align: center; line-height: 1.1; color: var(--col); }
+    .bz-bar { height: 10px; background: var(--surf2); border-radius: 5px; overflow: hidden; }
+    .bz-fill { height: 100%; width: 0; background: var(--col); transition: width .25s linear; }
+    .bz-flag { min-height: 18px; text-align: center; font-size: 14px; color: var(--c2); }
+    .bz-fb { display: flex; flex-direction: column; gap: 14px; align-items: stretch; }
+    .bz-fb-head { font-size: 26px; font-weight: 700; text-align: center; color: var(--col); }
+    .bz-fb-sub { font-size: 14px; color: var(--muted); text-align: center; }
+    .bz-chips { display: grid; grid-template-columns: repeat(4, 1fr); }
+    .bz-chip { font-size: 16px; padding: 12px 6px; }
+    .bz-chip.on { background: var(--c2d); border-color: var(--c2); color: var(--c2); }
+    .bz-chip.unseen { opacity: .55; }
+    #wk-run.wide .wk-controls { max-width: 900px; }
+    .wk-card[data-id="blitz"], .wk-seg[data-id="blitz"], .wk-tile[data-id="blitz"] { --col: #39c5cf; }
 
     table { border-collapse: collapse; }
 
@@ -724,6 +751,7 @@
     </div>
     <span class="due-badge" id="due-badge" style="display:none">0 due</span>
     <button class="io-btn" id="btn-workout">Workout</button>
+    <button class="io-btn" id="btn-blitz" title="Note Blitz — quick-fire note recognition: find every position of each note before the timer runs out">Note Blitz</button>
     <button class="io-btn" id="btn-speed">Speed</button>
     <button class="io-btn" id="btn-export">Export</button>
     <label  class="io-btn">Import<input type="file" id="import-input" accept=".json" style="display:none"></label>
@@ -801,6 +829,20 @@
   </div>
 </div>
 
+<!-- ── NOTE BLITZ ── -->
+<div id="blitz">
+  <div class="sp-card bz-card">
+    <button class="sp-close" id="bz-close" title="Close (Esc)">✕</button>
+    <div class="sp-title">Note Blitz</div>
+    <div id="bz-root"></div>
+    <div class="sp-row" id="bz-btns">
+      <button class="sp-btn go" id="bz-start">Start</button>
+      <button class="sp-btn" id="bz-finish" style="display:none">Finish</button>
+      <button class="sp-btn" id="bz-mute">🔊 Sound on</button>
+    </div>
+  </div>
+</div>
+
 <!-- ── DAILY WORKOUT ── -->
 <div id="workout">
   <div class="sp-card wk-card" id="wk-card">
@@ -822,12 +864,13 @@
         <span class="wk-tile-min" id="wk-hdr-min"></span>
       </div>
       <div class="wk-scale" id="wk-scale"></div>
-      <div class="sp-clock">
+      <div class="sp-clock" id="wk-clock">
         <div class="sp-adj" id="wk-adj-minus"></div>
         <div class="sp-time" id="wk-time"></div>
         <div class="sp-adj" id="wk-adj-plus"></div>
       </div>
       <a class="sp-btn" id="wk-reader" href="#" target="_blank" rel="noopener" style="display:none">Open sight reader ↗</a>
+      <div id="wk-blitz" style="display:none"></div>
       <div class="sp-beat" id="wk-beat"></div>
       <div class="sp-row" id="wk-bpm-row">
         <button class="sp-btn" id="wk-bpm-m5">−5</button>
@@ -841,8 +884,9 @@
         <button class="sp-btn wk-rate-btn" data-level="1"><span class="light c1-off">1</span>Not Yet</button>
         <button class="sp-btn wk-rate-btn" data-level="2"><span class="light c2-off">2</span>Getting there</button>
         <button class="sp-btn wk-rate-btn" data-level="3"><span class="light c3-off">3</span>Comfortable</button>
+        <button class="sp-btn go" id="wk-continue" style="display:none">Continue without rating</button>
       </div>
-      <div class="sp-row">
+      <div class="sp-row" id="wk-btns">
         <button class="sp-btn" id="wk-prev" title="Previous part (p)">◀◀ Prev</button>
         <button class="sp-btn" id="wk-pause">Pause</button>
         <button class="sp-btn go" id="wk-skip" style="display:none">Start now</button>
@@ -2105,8 +2149,7 @@ function renderGrid() {
 document.addEventListener('keydown', e => {
   if (document.activeElement === document.getElementById('notes-area')) return;
   if (e.ctrlKey || e.altKey || e.metaKey) return;
-  if (document.getElementById('speed').classList.contains('open') ||
-      document.getElementById('workout').classList.contains('open')) return;
+  if (['speed', 'workout', 'blitz'].some(id => document.getElementById(id).classList.contains('open'))) return;
 
   // While the scale photo is fullscreen, Left/Right cycle keys around the
   // circle of 4ths (KEYS/MINOR_KEYS order); Up/Down are disabled so they
@@ -2433,6 +2476,331 @@ function createMetronome({ getBpm, isMuted, beatEl }) {
   cd.set(fullMs());
 })();
 
+// ─── Note Blitz engine ────────────────────────────────────────────────────────
+// Quick-fire note recognition: a note (optionally with an interval above/below)
+// is shown for N seconds, then auto-advances. Used by the standalone Note Blitz
+// overlay and by the Workout's Note Blitz block. State lives in BLITZ_KEY.
+
+const BLITZ_KEY          = 'bass-trainer-blitz-v1';
+const BLITZ_SECONDS_DEFAULT = 8;
+const BLITZ_SECONDS_MIN  = 2;
+const BLITZ_SECONDS_MAX  = 30;
+const BLITZ_SCORE_MAX    = 3;     // struggle score per note: 0 (fine) – 3 (often flagged)
+const BLITZ_BLIP_HZ      = 523;
+const BLITZ_BLIP_GAIN    = 0.25;
+const BLITZ_BLIP_LEN_S   = 0.08;
+const BLITZ_PITCHES      = 12;
+const PITCH_LABELS = ['C', 'C♯ / D♭', 'D', 'D♯ / E♭', 'E', 'F', 'F♯ / G♭', 'G', 'G♯ / A♭', 'A', 'A♯ / B♭', 'B'];
+const BLITZ_MODES = [
+  { id: 'note',  label: 'No interval' },
+  { id: 'above', label: 'Interval above' },
+  { id: 'below', label: 'Interval below' },
+];
+const BLITZ_INTERVALS = [
+  { semi: 1,  abbr: 'm2', name: 'minor 2nd' },
+  { semi: 2,  abbr: 'M2', name: 'major 2nd' },
+  { semi: 3,  abbr: 'm3', name: 'minor 3rd' },
+  { semi: 4,  abbr: 'M3', name: 'major 3rd' },
+  { semi: 5,  abbr: 'P4', name: 'perfect 4th' },
+  { semi: 6,  abbr: 'TT', name: 'tritone' },
+  { semi: 7,  abbr: 'P5', name: 'perfect 5th' },
+  { semi: 8,  abbr: 'm6', name: 'minor 6th' },
+  { semi: 9,  abbr: 'M6', name: 'major 6th' },
+  { semi: 10, abbr: 'm7', name: 'minor 7th' },
+  { semi: 11, abbr: 'M7', name: 'major 7th' },
+];
+const BLITZ_DEFAULT_INTERVALS = [3];
+
+const clampBlitzSeconds = n => Math.min(BLITZ_SECONDS_MAX, Math.max(BLITZ_SECONDS_MIN, Math.round(n)));
+
+function readBlitz() {
+  let s = {};
+  try { s = JSON.parse(localStorage.getItem(BLITZ_KEY) || '{}'); } catch (_) {}
+  const intervals = Array.isArray(s.intervals)
+    ? s.intervals.filter(n => BLITZ_INTERVALS.some(i => i.semi === n)) : [];
+  return {
+    seconds:   Number.isFinite(s.seconds) ? clampBlitzSeconds(s.seconds) : BLITZ_SECONDS_DEFAULT,
+    mode:      BLITZ_MODES.some(m => m.id === s.mode) ? s.mode : 'note',
+    intervals: intervals.length ? intervals : BLITZ_DEFAULT_INTERVALS,
+    scores:    Array.isArray(s.scores) && s.scores.length === BLITZ_PITCHES
+                 ? s.scores.map(n => Math.min(BLITZ_SCORE_MAX, Math.max(0, Number(n) || 0)))
+                 : Array(BLITZ_PITCHES).fill(0),
+    muted:     !!s.muted,
+  };
+}
+function writeBlitz(state) {
+  try { localStorage.setItem(BLITZ_KEY, JSON.stringify(state)); } catch (_) {}
+}
+// Merge-write so two Blitz instances never clobber each other's fields.
+function saveBlitz(patch) {
+  const next = { ...readBlitz(), ...patch };
+  writeBlitz(next);
+  return next;
+}
+
+// Shuffled bag with each note repeated (1 + score) times; no adjacent repeats where avoidable.
+function buildBag(scores, last, rand) {
+  const bag = [];
+  scores.forEach((sc, pc) => { for (let i = 0; i < 1 + sc; i++) bag.push(pc); });
+  for (let i = bag.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [bag[i], bag[j]] = [bag[j], bag[i]];
+  }
+  let prev = last;
+  for (let i = 0; i < bag.length; i++) {
+    if (bag[i] === prev) {
+      const j = bag.findIndex((pc, k) => k > i && pc !== prev);
+      if (j > -1) [bag[i], bag[j]] = [bag[j], bag[i]];
+    }
+    prev = bag[i];
+  }
+  return bag;
+}
+
+// Flagged: +1. Shown but not flagged: −1. Not shown: unchanged.
+function applyFeedback(scores, seen, flagged) {
+  return scores.map((sc, pc) =>
+    flagged.has(pc) ? Math.min(BLITZ_SCORE_MAX, sc + 1)
+    : seen.has(pc)  ? Math.max(0, sc - 1)
+    : sc);
+}
+
+function createBlitz(root, { isMuted }) {
+  root.innerHTML = `
+    <div class="bz">
+      <div class="bz-play">
+        <div class="bz-modes"></div>
+        <div class="bz-ints"></div>
+        <div class="sp-row">
+          <button class="sp-btn" data-d="-1">−1 s</button>
+          <span class="bz-secs"></span>
+          <button class="sp-btn" data-d="1">+1 s</button>
+        </div>
+        <div class="bz-stage">
+          <div class="bz-prompt"></div>
+          <div class="bz-note"></div>
+          <div class="bz-bar"><div class="bz-fill"></div></div>
+          <div class="bz-flag"></div>
+        </div>
+      </div>
+      <div class="bz-fb" style="display:none">
+        <div class="bz-fb-head">Which notes were tricky?</div>
+        <div class="bz-fb-sub"></div>
+        <div class="bz-chips"></div>
+        <div class="sp-row"><button class="sp-btn go bz-continue">Continue</button></div>
+      </div>
+    </div>`;
+  const q = sel => root.querySelector(sel);
+
+  let cfg = readBlitz();
+  let running = false, cur = null, bag = [], last = -1, totalMs = 0;
+  let seen = new Set(), flagged = new Set();
+  let fbDone = null, fbFlags = new Set();
+
+  const cd = createCountdown(drawBar, onNoteDone);
+
+  BLITZ_MODES.forEach(m => {
+    const b = document.createElement('button');
+    b.className = 'sp-btn'; b.dataset.mode = m.id; b.textContent = m.label;
+    b.addEventListener('click', () => { cfg = saveBlitz({ mode: m.id }); draw(); });
+    q('.bz-modes').appendChild(b);
+  });
+  BLITZ_INTERVALS.forEach(i => {
+    const b = document.createElement('button');
+    b.className = 'sp-btn'; b.dataset.semi = i.semi; b.textContent = i.abbr; b.title = i.name;
+    b.addEventListener('click', () => {
+      const has = cfg.intervals.includes(i.semi);
+      if (has && cfg.intervals.length === 1) return;
+      cfg = saveBlitz({ intervals: has ? cfg.intervals.filter(n => n !== i.semi) : [...cfg.intervals, i.semi] });
+      draw();
+    });
+    q('.bz-ints').appendChild(b);
+  });
+  root.querySelectorAll('[data-d]').forEach(b =>
+    b.addEventListener('click', () => adjustSeconds(Number(b.dataset.d))));
+  q('.bz-continue').addEventListener('click', () => finishFeedback());
+
+  function drawBar() {
+    const pct = totalMs > 0 ? Math.min(100, Math.max(0, cd.remaining() / totalMs * 100)) : 0;
+    q('.bz-fill').style.width = pct + '%';
+  }
+
+  function intervalName(semi) { return BLITZ_INTERVALS.find(i => i.semi === semi).name; }
+
+  function draw() {
+    root.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === cfg.mode));
+    q('.bz-ints').style.display = cfg.mode === 'note' ? 'none' : '';
+    root.querySelectorAll('[data-semi]').forEach(b => b.classList.toggle('active', cfg.intervals.includes(Number(b.dataset.semi))));
+    q('.bz-secs').textContent = `${cfg.seconds} s per note`;
+    if (running && cur) {
+      q('.bz-prompt').textContent = cur.semi
+        ? `${intervalName(cur.semi)} ${cfg.mode === 'below' ? 'below' : 'above'}`
+        : 'Find every position';
+      q('.bz-note').textContent = PITCH_LABELS[cur.pc];
+      q('.bz-flag').textContent = flagged.has(cur.pc) ? '⚑ flagged as tricky' : '';
+    } else {
+      q('.bz-prompt').textContent = 'Quick-fire note recognition';
+      q('.bz-note').textContent = '♪';
+      q('.bz-flag').textContent = '';
+      q('.bz-fill').style.width = '0%';
+    }
+  }
+
+  function nextNote() {
+    if (!bag.length) bag = buildBag(cfg.scores, last, Math.random);
+    const pc = bag.shift();
+    last = pc;
+    seen.add(pc);
+    const pool = cfg.intervals;
+    cur = { pc, semi: cfg.mode === 'note' ? 0 : pool[Math.floor(Math.random() * pool.length)] };
+    totalMs = cfg.seconds * MS_PER_SEC;
+    cd.set(totalMs);
+    cd.start();
+    if (!isMuted()) playTone(getCtx().currentTime, BLITZ_BLIP_HZ, BLITZ_BLIP_LEN_S, BLITZ_BLIP_GAIN);
+    draw();
+  }
+
+  function onNoteDone() { if (running) nextNote(); }
+
+  function start() {
+    cfg = readBlitz();
+    seen = new Set(); flagged = new Set(); bag = []; last = -1;
+    running = true;
+    const ctx = getCtx();
+    if (ctx.state === 'suspended') ctx.resume();
+    nextNote();
+  }
+  function pause()  { cd.pause(); }
+  function resume() { if (running && !cd.isRunning()) cd.start(); }
+  function stop()   { running = false; cd.pause(); draw(); }
+
+  function adjustSeconds(d) {
+    const next = clampBlitzSeconds(cfg.seconds + d);
+    const delta = next - cfg.seconds;
+    if (!delta) return;
+    cfg = saveBlitz({ seconds: next });
+    if (running) { totalMs += delta * MS_PER_SEC; cd.adjust(delta * MS_PER_SEC); }
+    draw();
+  }
+
+  function flagCurrent() {
+    if (!running || !cur) return;
+    if (flagged.has(cur.pc)) flagged.delete(cur.pc); else flagged.add(cur.pc);
+    draw();
+  }
+
+  function showFeedback(done) {
+    fbDone = done;
+    fbFlags = new Set(flagged);
+    const scores = readBlitz().scores;
+    q('.bz-fb-sub').textContent = `${seen.size} different note${seen.size === 1 ? '' : 's'} shown · tap the ones you struggled with (dots = flagged in past sessions)`;
+    q('.bz-chips').replaceChildren(...PITCH_LABELS.map((label, pc) => {
+      const b = document.createElement('button');
+      b.className = 'sp-btn bz-chip' + (fbFlags.has(pc) ? ' on' : '') + (seen.has(pc) ? '' : ' unseen');
+      b.textContent = label + (scores[pc] ? '  ' + '●'.repeat(scores[pc]) : '');
+      b.addEventListener('click', () => {
+        if (fbFlags.has(pc)) fbFlags.delete(pc); else fbFlags.add(pc);
+        b.classList.toggle('on', fbFlags.has(pc));
+      });
+      return b;
+    }));
+    q('.bz-play').style.display = 'none';
+    q('.bz-fb').style.display = '';
+  }
+
+  function finishFeedback() {
+    if (!fbDone) return;
+    cfg = saveBlitz({ scores: applyFeedback(readBlitz().scores, seen, fbFlags) });
+    const done = fbDone;
+    reset();
+    done();
+  }
+
+  function reset() {
+    running = false; cd.pause(); fbDone = null;
+    q('.bz-fb').style.display = 'none';
+    q('.bz-play').style.display = '';
+    draw();
+  }
+
+  function refresh() { cfg = readBlitz(); draw(); }
+
+  draw();
+  return {
+    start, pause, resume, stop, reset, refresh, draw, adjustSeconds, flagCurrent,
+    showFeedback, finishFeedback,
+    hasSeen:    () => seen.size > 0,
+    isFeedback: () => fbDone !== null,
+  };
+}
+
+// ─── Note Blitz (standalone overlay) ──────────────────────────────────────────
+
+(function () {
+  const $ = id => document.getElementById(id);
+  const bz = createBlitz($('bz-root'), { isMuted: () => readBlitz().muted });
+  let state = 'idle';   // idle | running | paused | feedback
+
+  function draw() {
+    $('bz-start').textContent = state === 'running' ? 'Pause' : (state === 'paused' ? 'Resume' : 'Start');
+    $('bz-finish').style.display = (state === 'running' || state === 'paused') ? '' : 'none';
+    $('bz-btns').style.display = state === 'feedback' ? 'none' : '';
+    $('bz-mute').textContent = readBlitz().muted ? '🔇 Muted' : '🔊 Sound on';
+  }
+
+  function toggle() {
+    if (state === 'idle') { bz.start(); state = 'running'; }
+    else if (state === 'running') { bz.pause(); state = 'paused'; }
+    else if (state === 'paused')  { bz.resume(); state = 'running'; }
+    draw();
+  }
+
+  function finish() {
+    if (state !== 'running' && state !== 'paused') return;
+    bz.stop();
+    if (bz.hasSeen()) {
+      state = 'feedback';
+      bz.showFeedback(() => { state = 'idle'; draw(); });
+    } else state = 'idle';
+    draw();
+  }
+
+  function open() {
+    if (isPlaying) stopMetro();
+    bz.refresh();
+    state = 'idle';
+    draw();
+    $('blitz').classList.add('open');
+  }
+  function close() {
+    bz.reset();
+    state = 'idle';
+    draw();
+    $('blitz').classList.remove('open');
+  }
+
+  $('btn-blitz').addEventListener('click', open);
+  $('bz-close').addEventListener('click', close);
+  $('blitz').addEventListener('click', e => { if (e.target === $('blitz')) close(); });
+  $('bz-start').addEventListener('click', toggle);
+  $('bz-finish').addEventListener('click', finish);
+  $('bz-mute').addEventListener('click', () => { saveBlitz({ muted: !readBlitz().muted }); draw(); });
+
+  document.addEventListener('keydown', e => {
+    if (!$('blitz').classList.contains('open')) return;
+    if (e.key === 'Escape') close();
+    else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (state === 'feedback') bz.finishFeedback(); else if (state === 'idle') toggle();
+    }
+    else if (e.code === 'Space' && state !== 'feedback') { e.preventDefault(); toggle(); }
+    else if (e.key === 's' && state === 'running') bz.flagCurrent();
+    else if (e.key === 'ArrowUp'   || e.key === ']') { e.preventDefault(); bz.adjustSeconds(1); }
+    else if (e.key === 'ArrowDown' || e.key === '[') { e.preventDefault(); bz.adjustSeconds(-1); }
+  });
+  draw();
+})();
+
 // ─── Daily Workout ────────────────────────────────────────────────────────────
 // Guided sequence: Warm-up → Focus → Speed → Reading. Warm-up/Focus use major or
 // natural-minor slots (the universes with photos), rhythm 0. Focus ends with a
@@ -2446,7 +2814,10 @@ function createMetronome({ getBpm, isMuted, beatEl }) {
   const FOCUS_MIN       = 5;
   const SPEED_MIN       = 5;
   const READING_MIN     = 5;
+  const BLITZ_MIN       = 5;
+  const LEGACY_BLOCK_COUNT = 4;   // runs saved before Note Blitz have no `total`
   const GAP_SEC         = 10;
+  const RATE_ADVANCE_MS = 1500;    // pause after rating on a manual wait, so a mis-tap can be corrected
   const START_COUNTDOWN_SEC = 5;   // 'Get ready' before the first block
   const PHOTO_UNIVERSES = ['scales', 'minor'];
   const WARMUP_VAR      = 0;
@@ -2464,6 +2835,7 @@ function createMetronome({ getBpm, isMuted, beatEl }) {
     { id: 'warmup',  label: 'Warm-up', minutes: WARMUP_MIN,  metro: true  },
     { id: 'focus',   label: 'Focus',   minutes: FOCUS_MIN,   metro: true  },
     { id: 'speed',   label: 'Speed',   minutes: SPEED_MIN,   metro: true  },
+    { id: 'blitz',   label: 'Note Blitz', minutes: BLITZ_MIN, metro: false, blitz: true },
     { id: 'reading', label: 'Reading', minutes: READING_MIN, metro: false },
   ];
 
@@ -2514,17 +2886,18 @@ function createMetronome({ getBpm, isMuted, beatEl }) {
     const f = pickWeighted(candidates, weights, rand());
 
     const slotBpm = key => (dbSnap[key] && dbSnap[key].bpm) || DEFAULT_SLOT_BPM;
-    const [w, fo, sp, rd] = BLOCK_DEFS;
+    const [w, fo, sp, bl, rd] = BLOCK_DEFS;
     return [
       slotBlock(w,  warmU, warmK, WARMUP_VAR, slotBpm(warmKey)),
       slotBlock(fo, f.u, f.k, f.v, slotBpm(slotKey(f.u, f.k, f.v))),
       { ...sp, bpm: speedBpm, title: 'Speed session — build up the tempo', srcs: null },
+      { ...bl, bpm: 0, title: 'Quick-fire note recognition', srcs: null },
       { ...rd, bpm: 0, title: 'Sight reading — open the reader in another tab', srcs: null },
     ];
   }
 
   function streakDays(log, now) {
-    const days = new Set(log.filter(r => r.blocks.length >= BLOCK_DEFS.length).map(r => dayNumber(r.date)));
+    const days = new Set(log.filter(r => r.blocks.length >= (r.total || LEGACY_BLOCK_COUNT)).map(r => dayNumber(r.date)));
     let d = dayNumber(now);
     if (!days.has(d)) d--;
     let n = 0;
@@ -2543,12 +2916,14 @@ function createMetronome({ getBpm, isMuted, beatEl }) {
   let plan = [], idx = 0, stage = 'idle', run = null, photoFor = null;
 
   const cd    = createCountdown(draw, onCountdownDone);
+  const bz    = createBlitz($('wk-blitz'), { isMuted: () => muted });
   const metro = createMetronome({
     getBpm: () => (plan[idx] ? plan[idx].bpm : PRACTICE_BPM_DEFAULT),
     isMuted: () => muted,
     beatEl: $('wk-beat'),
   });
 
+  const stopAudio = () => { metro.stop(); bz.stop(); };
   const displayBlock = () => stage === 'gap' ? plan[idx + 1] : plan[idx];
 
   function upsertRun() {
@@ -2563,24 +2938,53 @@ function createMetronome({ getBpm, isMuted, beatEl }) {
   }
 
   function beginBlock(i) {
+    clearAdvance();
     stage = 'block'; idx = i;
     if (plan[i].id === 'speed') plan[i].startBpm = plan[i].bpm;
     cd.set(plan[i].minutes * SEC_PER_MIN * MS_PER_SEC);
     cd.start();
     if (plan[i].metro) metro.start();
+    if (plan[i].blitz) bz.start();
     draw();
   }
 
+  let manualWait = false, advanceId = null, advancePending = false;
+  const isManualWait = () => stage === 'gap' && manualWait;
+  function clearAdvance() { clearTimeout(advanceId); advanceId = null; advancePending = false; }
+
+  // The wait before Note Blitz has no countdown so mode/intervals can be chosen; Start now / Enter begins it.
   function beginGap(sec = GAP_SEC) {
     stage = 'gap';
+    const next = plan[idx + 1];
+    manualWait = !!next && !!next.blitz;
+    clearAdvance();
     cd.set(sec * MS_PER_SEC);
-    cd.start();
+    if (!isManualWait()) cd.start();
     draw();
+  }
+
+  function advanceAfterBlock() {
+    if (idx === plan.length - 1) { stage = 'done'; draw(); } else beginGap();
+  }
+
+  // After a block, some blocks pause for a response before moving on: Note Blitz (tricky notes)
+  // and an unrated Focus (rating). Otherwise continue straight away.
+  function enterReviewOr(next) {
+    const b = plan[idx];
+    if (b.blitz && bz.hasSeen()) { stage = 'feedback'; bz.showFeedback(next); draw(); }
+    else if (b.id === 'focus' && !run.rating) { stage = 'rate'; draw(); }
+    else next();
+  }
+
+  function continueRate() {
+    if (stage !== 'rate') return;
+    clearAdvance();
+    advanceAfterBlock();
   }
 
   function onCountdownDone() {
     if (stage === 'gap') { beginBlock(idx + 1); return; }
-    metro.stop();
+    stopAudio();
     if (!muted) playChime();
     const b = plan[idx];
     if (!run.blocks.includes(b.id)) run.blocks = [...run.blocks, b.id];
@@ -2590,35 +2994,39 @@ function createMetronome({ getBpm, isMuted, beatEl }) {
       writeSpeed({ ...s, bpm: b.bpm, log: [...(Array.isArray(s.log) ? s.log : []), entry].slice(-SPEED_LOG_MAX) });
     }
     upsertRun();
-    if (idx === plan.length - 1) { stage = 'done'; draw(); } else beginGap();
+    enterReviewOr(advanceAfterBlock);
   }
 
   function startWorkout() {
-    run = { id: Date.now(), date: Date.now(), blocks: [], rating: 0 };
+    run = { id: Date.now(), date: Date.now(), blocks: [], rating: 0, total: plan.length };
     upsertRun();
     idx = -1;
     beginGap(START_COUNTDOWN_SEC);
   }
 
   function togglePause() {
-    if (stage !== 'block' && stage !== 'gap') return;
-    if (cd.isRunning()) { cd.pause(); metro.stop(); }
-    else { cd.start(); if (stage === 'block' && plan[idx].metro) metro.start(); }
+    if ((stage !== 'block' && stage !== 'gap') || isManualWait()) return;
+    if (cd.isRunning()) { cd.pause(); metro.stop(); bz.pause(); }
+    else {
+      cd.start();
+      if (stage === 'block' && plan[idx].metro) metro.start();
+      if (stage === 'block' && plan[idx].blitz) bz.resume();
+    }
     draw();
   }
 
   function prevBlock() {
     if (stage === 'gap') { if (idx >= 0) { cd.pause(); beginBlock(idx); } return; }
     if (stage !== 'block') return;
-    cd.pause(); metro.stop();
+    cd.pause(); stopAudio();
     beginBlock(Math.max(0, idx - 1));
   }
 
   function skipBlock() {
     if (stage === 'gap') { skipWait(); return; }
     if (stage !== 'block') return;
-    cd.pause(); metro.stop();
-    if (idx === plan.length - 1) { stage = 'done'; draw(); } else beginGap();
+    cd.pause(); stopAudio();
+    enterReviewOr(advanceAfterBlock);
   }
 
   function skipWait() {
@@ -2629,13 +3037,14 @@ function createMetronome({ getBpm, isMuted, beatEl }) {
 
   function adjustBlockBpm(d) {
     const b = displayBlock();
+    if (b && b.blitz) { bz.adjustSeconds(d); return; }
     if (!b || !b.metro) return;
     b.bpm = clampPracticeBpm(b.bpm + d);
     draw();
   }
 
   function rate(level) {
-    if ((stage !== 'gap' && stage !== 'block') || !plan[idx] || plan[idx].id !== 'focus') return;
+    if ((stage !== 'block' && stage !== 'rate') || !plan[idx] || plan[idx].id !== 'focus') return;
     const b = plan[idx];
     if (activeUniverse !== b.universe) switchUniverse(b.universe);
     ki = b.k; vi = b.v; ri = RHYTHM_IDX; bpm = b.bpm;
@@ -2644,19 +3053,25 @@ function createMetronome({ getBpm, isMuted, beatEl }) {
     window.render();
     run.rating = level;
     upsertRun();
+    if (stage === 'rate') {
+      clearAdvance();
+      advancePending = true;
+      advanceId = setTimeout(() => { if (stage === 'rate') continueRate(); }, RATE_ADVANCE_MS);
+    }
     draw();
   }
 
   function open() {
     if (isPlaying) stopMetro();
     stage = 'idle';
+    bz.reset();
     newPlan();
     draw();
     $('workout').classList.add('open');
   }
 
   function close() {
-    cd.pause(); metro.stop();
+    cd.pause(); stopAudio(); bz.reset(); clearAdvance();
     stage = 'idle';
     $('workout').classList.remove('open');
   }
@@ -2676,6 +3091,7 @@ function createMetronome({ getBpm, isMuted, beatEl }) {
   function describe(b) {
     if (b.id === 'speed')   return `metronome from ${b.bpm} BPM`;
     if (b.id === 'reading') return 'sight reader (separate app)';
+    if (b.id === 'blitz')   return `quick-fire note recognition · ${readBlitz().seconds} s per note`;
     return `${b.title} @ ${b.bpm} BPM`;
   }
 
@@ -2736,7 +3152,7 @@ function createMetronome({ getBpm, isMuted, beatEl }) {
   function drawSummary() {
     const done = stage === 'done';
     const streak = streakDays(log, Date.now());
-    const allDone = run && run.blocks.length >= BLOCK_DEFS.length;
+    const allDone = run && run.blocks.length >= plan.length;
     $('wk-sum-head').textContent = done ? (allDone ? 'Workout complete' : 'Workout ended') : 'Today\'s plan';
     drawTiles(done);
     $('wk-start').style.display = done ? 'none' : '';
@@ -2744,12 +3160,12 @@ function createMetronome({ getBpm, isMuted, beatEl }) {
     const shown = log.slice(-HISTORY_SHOWN).reverse();
     $('wk-history').innerHTML = shown.length
       ? '<div>Recent workouts</div>' + shown.map(r =>
-          `<div>${new Date(r.date).toLocaleDateString()} · ${r.blocks.length}/${BLOCK_DEFS.length} blocks${r.rating ? ' · focus rated ' + r.rating : ''}</div>`).join('')
+          `<div>${new Date(r.date).toLocaleDateString()} · ${r.blocks.length}/${r.total || LEGACY_BLOCK_COUNT} blocks${r.rating ? ' · focus rated ' + r.rating : ''}</div>`).join('')
       : '<div>No workouts yet</div>';
   }
 
   function draw() {
-    const inRun = stage === 'block' || stage === 'gap';
+    const inRun = ['block', 'gap', 'feedback', 'rate'].includes(stage);
     $('wk-summary').style.display = inRun ? 'none' : '';
     $('wk-run').style.display     = inRun ? '' : 'none';
     $('wk-strip').style.display = inRun ? '' : 'none';
@@ -2757,6 +3173,13 @@ function createMetronome({ getBpm, isMuted, beatEl }) {
 
     const b = displayBlock();
     $('wk-card').dataset.id = b.id;
+    const fb = stage === 'feedback';
+    const rateStage = stage === 'rate';
+    $('wk-clock').style.display = fb ? 'none' : '';
+    $('wk-btns').style.display  = (fb || rateStage) ? 'none' : '';
+    $('wk-blitz').style.display = b.blitz ? '' : 'none';
+    $('wk-run').classList.toggle('wide', !!b.blitz);
+    if (b.blitz) bz.draw();
     $('wk-hdr-next').textContent = stage === 'gap' ? (idx < 0 ? 'Get ready' : 'Next up') : '';
     $('wk-hdr-num').textContent  = plan.indexOf(b) + 1;
     $('wk-hdr-name').textContent = b.label;
@@ -2764,15 +3187,20 @@ function createMetronome({ getBpm, isMuted, beatEl }) {
     drawStrip(b);
     drawNotes(b);
     $('wk-scale').textContent = b.title;
-    $('wk-time').textContent  = fmtClock(cd.remaining());
+    const manual = isManualWait();
+    $('wk-time').textContent  = rateStage ? (advancePending ? 'Starting…' : 'Time\'s up')
+      : manual ? 'Ready' : fmtClock(cd.remaining());
+    $('wk-adj-minus').style.display = $('wk-adj-plus').style.display = (manual || rateStage) ? 'none' : '';
+    $('wk-pause').style.display = manual ? 'none' : '';
     setPhoto(b);
     $('wk-run').classList.toggle('has-photo', !!b.srcs);
     $('wk-reader').style.display  = b.id === 'reading' ? '' : 'none';
-    $('wk-bpm-row').style.display = b.metro ? '' : 'none';
+    $('wk-bpm-row').style.display = b.metro && !rateStage ? '' : 'none';
     $('wk-bpm').textContent = b.bpm;
-    const rating = !!plan[idx] && plan[idx].id === 'focus' && (stage === 'gap' || (stage === 'block' && b === plan[idx]));
+    const rating = !!plan[idx] && plan[idx].id === 'focus' && (rateStage || (stage === 'block' && b === plan[idx]));
+    $('wk-continue').style.display = rateStage ? '' : 'none';
     $('wk-rate').style.display = rating ? '' : 'none';
-    document.querySelectorAll('#wk-rate .sp-btn').forEach(btn => {
+    document.querySelectorAll('#wk-rate .wk-rate-btn').forEach(btn => {
       const level = Number(btn.dataset.level);
       btn.querySelector('.light').className = `light c${level}-${level === run.rating ? 'on' : 'off'}`;
     });
@@ -2791,6 +3219,7 @@ function createMetronome({ getBpm, isMuted, beatEl }) {
   $('wk-skip').addEventListener('click', skipWait);
   $('wk-next').addEventListener('click', skipBlock);
   $('wk-prev').addEventListener('click', prevBlock);
+  $('wk-continue').addEventListener('click', continueRate);
   TIME_STEPS_S.forEach(sec => {
     const b = document.createElement('button');
     b.className = 'sp-btn'; b.textContent = fmtStep(sec);
@@ -2800,7 +3229,7 @@ function createMetronome({ getBpm, isMuted, beatEl }) {
   $('wk-mute').addEventListener('click', () => { muted = !muted; persist(); draw(); });
   [['m5', -5], ['m1', -1], ['p1', 1], ['p5', 5]].forEach(([id, d]) =>
     $('wk-bpm-' + id).addEventListener('click', () => adjustBlockBpm(d)));
-  document.querySelectorAll('#wk-rate .sp-btn').forEach(btn =>
+  document.querySelectorAll('#wk-rate .wk-rate-btn').forEach(btn =>
     btn.addEventListener('click', () => rate(Number(btn.dataset.level))));
 
   document.addEventListener('keydown', e => {
@@ -2809,8 +3238,10 @@ function createMetronome({ getBpm, isMuted, beatEl }) {
     if (e.key === 'Escape') close();
     else if (e.key === 'Enter') {
       e.preventDefault();
-      if (stage === 'idle') startWorkout(); else if (stage === 'gap') skipWait(); else if (stage === 'done') close();
+      if (stage === 'idle') startWorkout(); else if (stage === 'gap') skipWait();
+      else if (stage === 'feedback') bz.finishFeedback(); else if (stage === 'rate') continueRate(); else if (stage === 'done') close();
     }
+    else if (e.key === 's' && stage === 'block' && plan[idx].blitz) bz.flagCurrent();
     else if (e.code === 'Space' && inRun) { e.preventDefault(); togglePause(); }
     else if (e.key === 'n' && inRun) skipBlock();
     else if (e.key === 'p' && inRun) prevBlock();
